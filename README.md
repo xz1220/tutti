@@ -2423,7 +2423,10 @@ reports no cost. A failed turn's `error` ("Individual quota reached … Resets i
 2h39m52s.", "Authentication expired. Please log back in.") is classified like any
 failure. It takes a schema natively only when its root is `"type": "object"`
 (`flags.schema.objectRoot`: agy refuses any other at startup); any other goes in the
-prompt.
+prompt. It runs with `AGY_CLI_DISABLE_AUTO_UPDATE=true`, so agy does not replace its own binary
+during a run (agy ignores `1`:
+[antigravity-cli#1046](https://github.com/google-antigravity/antigravity-cli/issues/1046));
+an entry that sets its own `env` replaces it, so repeat the variable there.
 
 ```jsonc
 "agy": {
@@ -2431,6 +2434,7 @@ prompt.
   "command": ["agy", "--output-format", "stream-json", "--input-format", "text",
               "--disable-slash-commands", "--print-timeout", "24h", "{permission_args}"],
   "stdin": "{prompt}",                                               // not -p: argv caps its length
+  "env": { "AGY_CLI_DISABLE_AUTO_UPDATE": "true" },                  // no self-update mid-run; "1" is ignored
   "flags": { "model": ["--model"], "schema": { "args": ["--json-schema"], "mode": "inline", "objectRoot": true } },
   "output": {
     "format": "jsonl",
