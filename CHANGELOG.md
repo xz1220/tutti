@@ -321,6 +321,9 @@ independent security reviews whose findings are all fixed.
   subagents it starts (their output never reaches its stream,
   [antigravity-cli#1077](https://github.com/google-antigravity/antigravity-cli/issues/1077)).
   Output declarations gain `eventKey`, the key that names an event's type.
+- The built-in `agy` adapter runs with `AGY_CLI_DISABLE_AUTO_UPDATE=true`, so agy no
+  longer updates itself in place under a run (`1` does not work:
+  [antigravity-cli#1046](https://github.com/google-antigravity/antigravity-cli/issues/1046)).
 - The spend receipt in the terminal (**ODW extension**): `odw status` prints a "spend
   by phase" block — each phase's agents, tokens, cost, share and a bar of Unicode
   blocks, within 100 columns, plain under `NO_COLOR` — and `odw list` a cost column

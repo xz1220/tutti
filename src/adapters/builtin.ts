@@ -675,6 +675,14 @@ export const BUILTIN_ADAPTERS: Record<string, RawAdapter> = {
       "{permission_args}",
     ],
     stdin: "{prompt}",
+    // agy updates itself in place when it starts and its last update check is
+    // over 15 minutes old: a background updater replaces the binary while a
+    // run may still be using it. Only "true" turns that off (agy 1.5.29 logs
+    // "Auto-update disabled via environment variable
+    // AGY_CLI_DISABLE_AUTO_UPDATE"); "1" is ignored
+    // (google-antigravity/antigravity-cli#1046). The CLI still updates when a
+    // person runs `agy` or `agy update`.
+    env: { AGY_CLI_DISABLE_AUTO_UPDATE: "true" },
     flags: { model: ["--model"], schema: AGY_SCHEMA },
     output: AGY_OUTPUT,
     permissionArgs: AGY_PERMISSIONS,

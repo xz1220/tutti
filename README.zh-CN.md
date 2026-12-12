@@ -2055,7 +2055,10 @@ agent 的哪些工具调用。内置的 `claude` 适配器就是这样声明的:
 花费。失败回合的 `error`("Individual quota reached … Resets in 2h39m52s."、
 "Authentication expired. Please log back in.")与其他失败一样分类。只有根为
 `"type": "object"` 的 schema 才走原生(`flags.schema.objectRoot`:其他 schema agy 会在启动时
-拒绝),其他的写进提示词。
+拒绝),其他的写进提示词。它带 `AGY_CLI_DISABLE_AUTO_UPDATE=true` 运行,所以 agy 不会在运行中替换自己的
+可执行文件(agy 不认 `1`:
+[antigravity-cli#1046](https://github.com/google-antigravity/antigravity-cli/issues/1046));
+自己设置了 `env` 的条目会替换它,需要把这个变量一并写上。
 
 ```jsonc
 "agy": {
@@ -2063,6 +2066,7 @@ agent 的哪些工具调用。内置的 `claude` 适配器就是这样声明的:
   "command": ["agy", "--output-format", "stream-json", "--input-format", "text",
               "--disable-slash-commands", "--print-timeout", "24h", "{permission_args}"],
   "stdin": "{prompt}",                                               // 不用 -p:argv 有长度上限
+  "env": { "AGY_CLI_DISABLE_AUTO_UPDATE": "true" },                  // 运行中不自动更新;"1" 无效
   "flags": { "model": ["--model"], "schema": { "args": ["--json-schema"], "mode": "inline", "objectRoot": true } },
   "output": {
     "format": "jsonl",

@@ -59,13 +59,15 @@ function agyConfig(settings: Partial<Settings> = {}): Config {
 /** A bridge over the fake agy that runs it for real, and records its argv and backoff waits. */
 function agyBridge(settings: Partial<Settings> = {}) {
   const spawned: string[][] = [];
+  const envs: (Record<string, string | undefined> | undefined)[] = [];
   const slept: number[] = [];
   const runner: CommandRunner = (command, options) => {
     spawned.push(command);
+    envs.push(options.env);
     return runCommand(command, options);
   };
   const bridge = new Bridge(agyConfig(settings), { source: tempDir(), runner, sleep: async (ms) => void slept.push(ms), random: () => 0 });
-  return { bridge, spawned, slept };
+  return { bridge, spawned, envs, slept };
 }
 
 const agy = () => defaultConfig().adapters.agy!;
@@ -97,6 +99,8 @@ test("the built-in agy runs print mode on stream-json with the prompt on stdin, 
     "{permission_args}",
   ]);
   assert.equal(adapter.stdin, "{prompt}");
+  // agy ignores "1" here (antigravity-cli#1046): only "true" stops its self-update.
+  assert.deepEqual(adapter.env, { AGY_CLI_DISABLE_AUTO_UPDATE: "true" });
   assert.deepEqual(adapter.flags, { model: ["--model"], schema: { args: ["--json-schema"], mode: "inline", objectRoot: true } });
   assert.deepEqual(adapter.output, {
     format: "jsonl",
@@ -131,6 +135,17 @@ test("the built-in agy runs print mode on stream-json with the prompt on stdin, 
   config.settings.permissions = "read";
   assert.equal(row(config).permissionNote, 'refused at permissions "read" (no read mode)');
   assert.deepEqual(BUILTIN_ADAPTERS.agy!.command, adapter.command);
+});
+
+test("agy's self-update stays off in every run: the variable reaches agy under a minimal environment and beside an adjusted entry", async () => {
+  const { bridge, envs } = agyBridge({ agentEnv: "minimal" });
+  await bridge.run({ prompt: "Reply with exactly AGY_OK and nothing else" });
+  assert.equal(envs[0]?.["AGY_CLI_DISABLE_AUTO_UPDATE"], "true");
+  // An entry without a command adjusts the built-in and keeps its env.
+  const dir = tempDir();
+  const file = join(dir, "odw.config.json");
+  writeFileSync(file, JSON.stringify({ adapters: { agy: { concurrency: 2 } } }));
+  assert.deepEqual(loadConfig(file, { quiet: true }).adapters.agy!.env, { AGY_CLI_DISABLE_AUTO_UPDATE: "true" });
 });
 
 // --- eventKey ---------------------------------------------------------------------------------

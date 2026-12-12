@@ -239,6 +239,7 @@
       "label": "Antigravity CLI",
       "command": ["agy", "--output-format", "stream-json", "--input-format", "text", "--disable-slash-commands", "--print-timeout", "24h", "{permission_args}"],
       "stdin": "{prompt}",
+      "env": { "AGY_CLI_DISABLE_AUTO_UPDATE": "true" },
       "flags": { "model": ["--model"], "schema": { "args": ["--json-schema"], "mode": "inline", "objectRoot": true } },
       "output": {
         "format": "jsonl",
